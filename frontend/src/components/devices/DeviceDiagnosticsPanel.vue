@@ -8,7 +8,7 @@
         />
 
         <div v-if="activeView === 'tools'" class="device-diagnostics__tools">
-            <div class="device-diagnostics__tool-row">
+            <div v-if="!algetronixPreview" class="device-diagnostics__tool-row">
                 <div class="device-diagnostics__tool-copy">
                     <strong>Ping device</strong>
                     <span>Round trip through Fleet Manager to the device.</span>
@@ -24,13 +24,13 @@
                 </Button>
             </div>
             <p
-                v-if="pingResult"
+                v-if="!algetronixPreview && pingResult"
                 class="device-diagnostics__tool-result"
                 role="status"
             >
                 {{ pingResult }}
             </p>
-            <p v-if="!online" class="device-diagnostics__notice">
+            <p v-if="!algetronixPreview && !online" class="device-diagnostics__notice">
                 The device must be online to ping it.
             </p>
 
@@ -149,6 +149,8 @@ import JSONViewer from '../core/JSONViewer.vue';
 import ViewToggle, {type ViewToggleOption} from '../core/ViewToggle.vue';
 
 type DiagnosticView = 'info' | 'status' | 'settings' | 'tools' | 'command';
+
+const algetronixPreview = window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview;
 
 const props = withDefaults(
     defineProps<{

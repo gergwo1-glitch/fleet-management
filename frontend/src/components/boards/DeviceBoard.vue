@@ -780,7 +780,11 @@
                             </div>
                         </header>
 
-                        <Notification v-if="!canUpdateDevice" type="info">
+                        <Notification v-if="algetronixPreview" type="info">
+                            This preview can read device status. Editing device
+                            settings requires the full Fleet Manager server.
+                        </Notification>
+                        <Notification v-else-if="!canUpdateDevice" type="info">
                             You have view-only access to device settings. Ask
                             an admin to make changes.
                         </Notification>
@@ -940,7 +944,7 @@
                                 v-show="activeSettingsSection === 'firmware'"
                                 class="settings-surface"
                             >
-                                <div class="settings-group">
+                                <div v-if="!algetronixPreview" class="settings-group">
                                     <div class="cfg-panel__row">
                                         <div class="cfg-panel__row-label">
                                             <strong>Update automatically</strong>
@@ -993,7 +997,7 @@
                                                 Up to date
                                             </span>
                                         </div>
-                                        <div class="settings-firmware__actions">
+                                        <div v-if="!algetronixPreview" class="settings-firmware__actions">
                                             <Button
                                                 v-if="firmwareHasUpdate"
                                                 type="blue"
@@ -1319,6 +1323,7 @@ function onDeviceRemoved(): void {
     void router.push('/devices');
 }
 const authStore = useAuthStore();
+const algetronixPreview = window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview;
 
 const canExecute = computed(() => authStore.canExecuteDevice(shellyID.value));
 const canUpdateDevice = computed(() =>
