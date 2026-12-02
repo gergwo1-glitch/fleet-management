@@ -12,6 +12,9 @@
     >
         <template #status>
             <DeviceCardStatus :device="device" />
+            <span v-if="pillInputLabel" class="text-xs whitespace-nowrap" aria-live="polite">
+                Input 200 · {{ pillInputLabel }}
+            </span>
         </template>
         <template v-if="statePill" #state>
             <span :class="statePillClass">{{ statePill.label }}</span>
@@ -52,6 +55,14 @@ const props = defineProps<{
     accentColor?: string;
     label?: string;
 }>();
+
+const pillInputLabel = computed(() => {
+    if (!window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview) return null;
+    const state = props.device.status?.['input:200']?.state;
+    if (typeof state !== 'boolean') return 'Unknown';
+    const value = state ? 'On' : 'Off';
+    return isOnline.value ? value : `Last seen: ${value}`;
+});
 
 const emit = defineEmits<{
     click: [event: Event];

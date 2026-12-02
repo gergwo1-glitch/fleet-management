@@ -1,0 +1,21 @@
+{
+    "name": "algetronix-rpc-test",
+    "main": "deploy/cloudflare/worker.mjs",
+    "compatibility_date": "2026-11-01",
+    "workers_dev": true,
+    "build": {
+        "command": "cd frontend && npm ci --no-audit --no-fund && npm exec -- vite build"
+    },
+    "assets": {
+        "directory": "frontend/dist",
+        "binding": "ASSETS",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": ["/rpc", "/fleet-rpc", "/fleet-ws", "/runtime-config.js", "/api/*", "/customization.json", "/manifest.webmanifest", "/", "/login"]
+    },
+    "durable_objects": {
+        "bindings": [{ "name": "FLEET", "class_name": "FleetPreview" }]
+    },
+    "migrations": [
+        { "tag": "fleet-preview-v1", "new_sqlite_classes": ["FleetPreview"] }
+    ]
+}

@@ -5,13 +5,14 @@
         <main class="login-main">
             <header class="login-hero">
                 <img
+                    v-if="!algetronixPreview"
                     src="https://control.shelly.cloud/images/shelly-logo.svg"
                     width="320"
                     height="120"
                     class="login-hero__mark"
                     alt="Shelly"
                 />
-                <h1 class="login-hero__title">Fleet Manager</h1>
+                <h1 class="login-hero__title">{{ algetronixPreview ? 'Algetronix Fleet Manager' : 'Fleet Manager' }}</h1>
                 <p class="login-hero__line">Your fleet, in one place.</p>
             </header>
 
@@ -32,7 +33,7 @@
                 </div>
 
                 <template v-else>
-                    <div v-if="authStore.devMode" class="login-badge">DEV MODE</div>
+                    <div v-if="authStore.devMode" class="login-badge">{{ algetronixPreview ? 'READ-ONLY PREVIEW' : 'DEV MODE' }}</div>
 
                     <template v-if="authStore.devMode">
                         <form class="login-form" @submit.prevent="devLogin">
@@ -121,6 +122,7 @@ import {useAuthStore} from '@/stores/auth';
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
+const algetronixPreview = window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview;
 
 // Pulled from the backend's auth-redirect query param. e.g. when the
 // user hits /api/docs while signed out, backend bounces to

@@ -4,6 +4,7 @@ declare global {
     interface Window {
         __FM_RUNTIME_CONFIG__?: {
             devMode?: boolean;
+            algetronixFleetPreview?: boolean;
             /** Share the OIDC user with the separately opened admin bundle. */
             crossTabAuth?: boolean;
             oidc?: {
