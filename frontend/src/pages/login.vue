@@ -115,6 +115,7 @@
 import {computed, onBeforeMount, ref} from 'vue';
 import {useRoute, useRouter} from 'vue-router';
 import Spinner from '@/components/core/Spinner.vue';
+import {CONDO_PATH} from '@/constants';
 import {rpcErrorMessage} from '@/helpers/rpcError';
 import {getZitadelAuth} from '@/helpers/zitadelAuth';
 import {useAuthStore} from '@/stores/auth';
@@ -135,6 +136,11 @@ function returnToTarget(): string | undefined {
     // Block off-site redirects: only same-origin paths survive.
     if (!candidate.startsWith('/') || candidate.startsWith('//')) return;
     return candidate;
+}
+
+function returnToCondo(): string {
+    const target = returnToTarget();
+    return target && target.split('?')[0] === CONDO_PATH ? target : '/';
 }
 const year = new Date().getFullYear();
 
@@ -244,14 +250,14 @@ async function devLogin() {
             username.value,
             password.value
         );
-        if (success) router.push('/');
+        if (success) router.push(returnToCondo());
     } finally {
         loading.value = false;
     }
 }
 
 onBeforeMount(() => {
-    if (authStore.loggedIn) router.push('/');
+    if (authStore.loggedIn) router.push(returnToCondo());
 });
 </script>
 

@@ -2,7 +2,7 @@ import {IS_CLIENT_BUILD} from '@build-mode';
 import {routes} from '@router-routes';
 import {createRouter, createWebHistory} from 'vue-router';
 import {redirectForAdminBundleAccess} from '@/auth/pageAccess';
-import {DEVICES_PATH, LOGIN_PATH, ORGANIZE_PATH} from '@/constants';
+import {CONDO_PATH, DEVICES_PATH, LOGIN_PATH, ORGANIZE_PATH} from '@/constants';
 import {resolveAccessRedirect} from '@/router/accessRedirect';
 import {resolveRouteAlias} from '@/router/routeAliases';
 import {useAuthStore} from '@/stores/auth';
@@ -93,6 +93,9 @@ router.beforeEach(async (to, from) => {
     // Not logged in — only allow /login
     if (!authStore.loggedIn) {
         if (to.path === LOGIN_PATH) return true;
+        if (to.path === CONDO_PATH) {
+            return {path: LOGIN_PATH, query: {returnTo: to.fullPath}};
+        }
         return LOGIN_PATH;
     }
 

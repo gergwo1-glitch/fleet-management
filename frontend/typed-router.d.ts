@@ -98,6 +98,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/condominio': RouteRecordInfo<
+      '/condominio',
+      '/condominio',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/dash': RouteRecordInfo<
       '/dash',
       '/dash',
@@ -908,6 +915,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/callback.vue': {
       routes:
         | '/callback'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/condominio.vue': {
+      routes:
+        | '/condominio'
       views:
         | never
       pathParamNames:

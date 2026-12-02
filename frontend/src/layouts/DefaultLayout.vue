@@ -9,7 +9,7 @@
         </div>
         <div class="layout-shell">
             <div
-                v-if="!algetronixPreview"
+                v-if="!algetronixPreview && !isCondoView"
                 class="layout-navigation"
                 :inert="isInspectorOpen"
                 :aria-hidden="isInspectorOpen ? 'true' : undefined"
@@ -20,13 +20,13 @@
                 <main
                     id="main-content"
                     class="layout-main"
-                    :style="!algetronixPreview && !smaller ? { marginLeft: `${sidebarWidth}px` } : undefined"
+                    :style="!algetronixPreview && !isCondoView && !smaller ? { marginLeft: `${sidebarWidth}px` } : undefined"
                     :inert="isInspectorOpen"
                     :aria-hidden="isInspectorOpen ? 'true' : undefined"
                     data-scroll-owner="page"
                     tabindex="-1"
                 >
-                    <header v-if="algetronixPreview" class="fleet-header">
+                    <header v-if="algetronixPreview && !isCondoView" class="fleet-header">
                         <RouterLink :to="DEVICES_PATH" class="fleet-header__brand">
                             Algetronix Fleet Manager
                         </RouterLink>
@@ -38,6 +38,9 @@
                                 class="fleet-header__link"
                             >
                                 {{ tab.label }}<span v-if="tab.badge" class="fleet-header__count">{{ tab.badge }}</span>
+                            </RouterLink>
+                            <RouterLink :to="CONDO_PATH" class="fleet-header__link">
+                                Condo view
                             </RouterLink>
                         </nav>
                     </header>
@@ -56,7 +59,7 @@
         <div
             v-if="rightSideStore.hasSelection && !smaller"
             class="layout-dim"
-            :style="{ left: algetronixPreview ? '0px' : `${sidebarWidth}px` }"
+            :style="{ left: algetronixPreview || isCondoView ? '0px' : `${sidebarWidth}px` }"
             @click="rightSideStore.clearInspector()"
         />
         <!-- Shared host for teleported dropdowns, popovers, and future inspector overlays. -->
@@ -76,7 +79,7 @@ import RightSideMenu from '@/components/core/RightSideMenu.vue';
 import SideMenu from '@/components/core/SideMenu.vue';
 import {useDeviceSectionTabs} from '@/composables/useSectionTabs';
 import {dispatchShortcut, registerShortcut} from '@/config/shortcuts';
-import {DEVICES_PATH} from '@/constants';
+import {CONDO_PATH, DEVICES_PATH} from '@/constants';
 import {useSidebarState} from '@/helpers/ui';
 import BasicLayout from '@/layouts/BasicLayout.vue';
 import {useRightSideMenuStore} from '@/stores/right-side';
@@ -101,6 +104,7 @@ const isInspectorOpen = computed(
 // scroll viewport and blocks every wheel/click. Clearing on path
 // change keeps the dim un-rendered (its v-if guard goes false).
 const route = useRoute();
+const isCondoView = computed(() => route.path === CONDO_PATH);
 // Watch the path, not fullPath: a query-only change (e.g. the devices search
 // syncing ?search=, or a search hit opening the inspector then clearing the
 // query) stays on the same page and must not wipe the inspector.

@@ -11,7 +11,7 @@
         "directory": "frontend/dist",
         "binding": "ASSETS",
         "not_found_handling": "single-page-application",
-        "run_worker_first": ["/rpc", "/fleet-rpc", "/fleet-ws", "/runtime-config.js", "/api/*", "/manifest.webmanifest", "/", "/login"]
+        "run_worker_first": ["/rpc", "/fleet-rpc", "/fleet-ws", "/runtime-config.js", "/api/*", "/manifest.webmanifest", "/", "/login", "/condominio"]
     },
     "durable_objects": {
         "bindings": [{ "name": "FLEET", "class_name": "FleetPreview" }]

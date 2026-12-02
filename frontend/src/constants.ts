@@ -138,6 +138,7 @@ export const WAITING_ROOM_PATH = strCfg('waitingRoomPath', {
     envName: 'WAITING_ROOM_PATH',
     defaultValue: '/waiting-room'
 });
+export const CONDO_PATH = '/condominio';
 export const ORGANIZE_PATH = strCfg('organizePath', {
     envName: 'ORGANIZE_PATH',
     defaultValue: '/organize/locations'
