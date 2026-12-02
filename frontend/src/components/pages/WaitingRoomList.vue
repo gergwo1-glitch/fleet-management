@@ -188,7 +188,9 @@ const bulkPercent = computed(() => {
 });
 
 const copy = computed(() => COPY[props.mode]);
+const isCloudflareFleet = window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview;
 const canAccept = computed(() =>
+    (!isCloudflareFleet || props.mode === 'pending') &&
     authStore.canPerformComponent('waiting_room', 'create')
 );
 const canReject = computed(() =>

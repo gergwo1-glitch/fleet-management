@@ -122,6 +122,7 @@ export function useWaitingRoomList(mode: WaitingRoomMode) {
     const toast = useToastStore();
     const authStore = useAuthStore();
     const devicesStore = useDevicesStore();
+    const isCloudflareFleet = window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview;
 
     const {
         data: devices,
@@ -676,7 +677,7 @@ export function useWaitingRoomList(mode: WaitingRoomMode) {
             );
             return;
         }
-        if (ids.length <= WAITING_ROOM_BULK_THRESHOLD) {
+        if (isCloudflareFleet || ids.length <= WAITING_ROOM_BULK_THRESHOLD) {
             await acceptOptimistic(ids);
         } else {
             await acceptViaJob(ids);
@@ -908,7 +909,7 @@ export function useWaitingRoomList(mode: WaitingRoomMode) {
     async function handleAccept() {
         // Everything selected → let the server accept every pending device,
         // robust to pagination/stale lists.
-        if (allSelected.value) {
+        if (allSelected.value && !isCloudflareFleet) {
             selected.value = [];
             await acceptAllPending();
             return;

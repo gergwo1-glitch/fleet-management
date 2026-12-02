@@ -1,39 +1,43 @@
 # Algetronix Fleet Manager preview
 
-This build serves the original Apache-2.0 Fleet Manager 1.92.0 frontend with
-Algetronix branding on the preview. The Worker implements the subset of the
-Fleet Manager API needed to sign in and monitor the Shelly Pill from Devices.
-The device bridge requests `Shelly.GetStatus` on connect and listens for
-`NotifyStatus` and `NotifyFullStatus`. A SQLite-backed Durable Object stores
-the latest observed `input:200` and pushes changes to connected dashboards.
+This deployment serves the original Apache-2.0 Fleet Manager 1.92.0 frontend
+with Algetronix branding. It supports enrolling and monitoring Shelly Gen2+
+devices that can originate an outbound WebSocket. The original Devices and
+Waiting Room pages use a SQLite-backed Durable Object for the fleet registry,
+onboarding state, and latest component readings.
 
 ## Deploy the preview
 
-Use Node.js 24. Target the existing test Worker, `algetronix-rpc-test`, so the
-Pill can keep its outbound `/rpc` URL. The adapter's dashboard RPC and WebSocket
-use `/fleet-rpc` and `/fleet-ws`.
+Connect the `cloudflare-preview` branch to the test Worker `algetronix-rpc-test`
+in Workers Builds. Use the repository root and `npx wrangler deploy`. The root
+`.nvmrc` selects Node.js 24. Wrangler installs and builds the frontend and
+preserves dashboard variables. The browser uses `/fleet-rpc` and `/fleet-ws`.
+Devices connect on `/rpc`.
 
-Configure these runtime values in the test Worker before routing the Pill to it.
-
-| Variable | Value |
+| Runtime variable | Value |
 | --- | --- |
 | `FLEET_PREVIEW_PASSWORD` | A generated password of at least 32 characters. Store it as a Worker secret. The dashboard username is `gerardo`. |
-| `PILL_DEVICE_ID` | The exact `src` from the real Pill's RPC frame. |
-| `PILL_RPC_TOKEN` | Optional device secret. When set, the outbound URL must end in `/rpc?key=<URL-encoded-secret>`. |
+| `PILL_DEVICE_ID` | Optional compatibility setting for the original Pill at `/rpc`. Use the exact lowercase ID reported by that device. |
+| `PILL_RPC_TOKEN` | Optional secret for the original Pill only. When set, its outbound URL must end in `/rpc?key=<URL-encoded-secret>`. |
 
-Without a device secret, the bridge accepts the existing URL and uses the
-configured device ID to select frames. A device ID is self-reported and
-does not authenticate the sender. Use the secret before relying on telemetry
-for operational decisions.
+Without a secret, the original Pill's configured ID identifies the device
+without authenticating the sender. Add a secret before relying on that device
+for operational decisions. Newly enrolled devices always use their own
+generated credential.
 
-For Git-integrated deployment, select this branch in Workers Builds, use the
-repository root, set `NODE_VERSION` to `24`, and deploy with
-`npx wrangler deploy`. The Wrangler configuration installs frontend
-dependencies and builds UI assets. The deployment uses Workers Static Assets
-and a SQLite-backed Durable Object.
+## Add devices
 
-Check that the dashboard lists the Pill, then change the physical input and
-watch `Input 200` update. On disconnection the last observed value is labeled
-as such. Unimplemented RPCs return JSON-RPC error `-32601`. Device writes and
-the upstream database, reports, alerts, and integrations are outside this
-preview.
+1. Sign in and select **Devices**, **New device**, then **Real device**.
+2. Generate a link and paste it into **Networks → Outbound WebSocket → Server**
+   on the device. Enable the connection. Generate a separate link for each
+   device and keep it private.
+3. Open **Waiting Room** and select **Accept**, or select several devices and
+   accept them together. The device ID comes from the device's RPC messages.
+4. Check **Devices** to confirm its online status. The first connection must
+   claim the link before it expires. The same device keeps using that link for
+   reconnects after the enrollment window. A different device cannot claim it.
+
+The Worker requests device information and status, preserves the most recent
+component readings, and publishes live updates. When the Pill disconnects, its
+card identifies the last observed state. Device control, LAN discovery, and
+the upstream reports and integrations are outside this preview.

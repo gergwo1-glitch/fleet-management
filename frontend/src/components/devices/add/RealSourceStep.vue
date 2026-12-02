@@ -1,6 +1,6 @@
 <template>
     <WizardStep name="source">
-        <ViewToggle v-model="activeLane" :options="laneOptions" />
+        <ViewToggle v-if="!isCloudflareFleet" v-model="activeLane" :options="laneOptions" />
 
         <section v-if="activeLane === 'token'" class="rss__lane">
             <EnrollmentTokenPanel />
@@ -119,6 +119,7 @@ import {useSystemStore} from '@/stores/system';
 import DiscoveredDeviceCard from './DiscoveredDeviceCard.vue';
 
 const devicesStore = useDevicesStore();
+const isCloudflareFleet = window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview;
 const systemStore = useSystemStore();
 
 type LaneId = 'token' | 'ip' | 'scan';

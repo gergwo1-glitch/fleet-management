@@ -58,7 +58,9 @@ const props = defineProps<{
 
 const pillInputLabel = computed(() => {
     if (!window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview) return null;
-    const state = props.device.status?.['input:200']?.state;
+    const input = props.device.status?.['input:200'];
+    if (!input && !props.device.shellyID.startsWith('shellypill-')) return null;
+    const state = input?.state;
     if (typeof state !== 'boolean') return 'Unknown';
     const value = state ? 'On' : 'Off';
     return isOnline.value ? value : `Last seen: ${value}`;
