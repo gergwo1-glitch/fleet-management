@@ -14,6 +14,11 @@ in Workers Builds. Use the repository root and `npx wrangler deploy`. The root
 preserves dashboard variables. The browser uses `/fleet-rpc` and `/fleet-ws`.
 Devices connect on `/rpc`.
 
+After the first build succeeds, open the Worker URL. The deployed Fleet Manager
+shows its sign-in screen and serves its runtime configuration at
+`/runtime-config.js`. An RPC-only response means the older Worker version is
+still active.
+
 | Runtime variable | Value |
 | --- | --- |
 | `FLEET_PREVIEW_PASSWORD` | A generated password of at least 32 characters. Store it as a Worker secret. The dashboard username is `gerardo`. |
