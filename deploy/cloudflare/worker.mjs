@@ -73,7 +73,10 @@ function upgrade(request) {
 }
 
 function browserOrigin(request, origin) {
-    return request.headers.get('Origin') === origin;
+    const suppliedOrigin = request.headers.get('Origin');
+    if (suppliedOrigin !== null) return suppliedOrigin === origin;
+    // The stock frontend sends same-origin HTTP requests, which can omit Origin.
+    return !upgrade(request) && request.headers.get('Sec-Fetch-Site') === 'same-origin';
 }
 
 export default {
@@ -260,8 +263,18 @@ export class FleetPreview extends DurableObject {
         switch (typeof method === 'string' ? method.toLowerCase() : '') {
             case 'system.subscribe':
                 return {result: {}};
-            case 'mobile.getbootstrap':
-                return {result: {permissions, serverTime: new Date().toISOString()}};
+            case 'mobile.getbootstrap': {
+                const device = await this.device();
+                return {result: {
+                    permissions,
+                    serverTime: new Date().toISOString(),
+                    user: {username: 'gerardo', organizationId: null, isAdmin: false},
+                    uiCapabilities: permissions.uiCapabilities,
+                    devices: {visible: true, items: device ? [device] : [], total: device ? 1 : 0},
+                    waitingRoom: {visible: false, pendingCount: 0, pending: {}},
+                    alerts: {visible: false, openCount: 0, criticalCount: 0}
+                }};
+            }
             case 'user.getme':
                 return {result: permissions};
             case 'organization.getprofile':
