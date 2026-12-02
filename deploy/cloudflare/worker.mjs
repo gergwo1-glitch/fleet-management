@@ -85,7 +85,6 @@ export default {
                 headers: {...headers, 'Content-Type': 'application/javascript; charset=utf-8'}
             });
         }
-        if (url.pathname === '/customization.json') return notFound();
         if (url.pathname === '/api/auth/session' && request.method === 'DELETE') {
             return new Response(null, {status: 204, headers});
         }
