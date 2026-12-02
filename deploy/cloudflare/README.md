@@ -21,7 +21,7 @@ still active.
 
 | Runtime variable | Value |
 | --- | --- |
-| `FLEET_PREVIEW_PASSWORD` | A generated password of at least 32 characters. Store it as a Worker secret. The dashboard username is `gerardo`. |
+| `FLEET_PREVIEW_PASSWORD` | A generated password of at least 15 characters. Store it as a Worker secret. The dashboard username is `gerardo`. |
 | `PILL_DEVICE_ID` | Optional compatibility setting for the original Pill at `/rpc`. Use the exact lowercase ID reported by that device. |
 | `PILL_RPC_TOKEN` | Optional secret for the original Pill only. When set, its outbound URL must end in `/rpc?key=<URL-encoded-secret>`. |
 

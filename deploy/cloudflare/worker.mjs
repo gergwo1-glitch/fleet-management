@@ -10,6 +10,7 @@ const deviceIdPattern = /^shelly[a-z0-9-]*-[a-f0-9]{12}$/i;
 const componentPattern = /^[a-z][a-z0-9_.-]{0,39}:[0-9]{1,5}$/i;
 const emptyAlerts = {visible: false, openCount: 0, criticalCount: 0};
 const dashboardTitle = 'Algetronix Fleet Manager';
+const minimumPreviewPasswordLength = 15;
 const permissions = {
     roles: ['viewer'],
     group: 'Algetronix',
@@ -121,7 +122,7 @@ export default {
 
         if (url.pathname === '/fleet-rpc' || url.pathname === '/fleet-ws') {
             if (!browserOrigin(request, url.origin)) return denied();
-            if (!env.FLEET_PREVIEW_PASSWORD || env.FLEET_PREVIEW_PASSWORD.length < 32) {
+            if (!env.FLEET_PREVIEW_PASSWORD || env.FLEET_PREVIEW_PASSWORD.length < minimumPreviewPasswordLength) {
                 return json({error: {code: 503, message: 'Preview login is not configured'}}, 503);
             }
             if (url.pathname === '/fleet-ws') {
