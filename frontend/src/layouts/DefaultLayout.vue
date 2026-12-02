@@ -9,6 +9,7 @@
         </div>
         <div class="layout-shell">
             <div
+                v-if="!algetronixPreview"
                 class="layout-navigation"
                 :inert="isInspectorOpen"
                 :aria-hidden="isInspectorOpen ? 'true' : undefined"
@@ -19,12 +20,27 @@
                 <main
                     id="main-content"
                     class="layout-main"
-                    :style="!smaller ? { marginLeft: `${sidebarWidth}px` } : undefined"
+                    :style="!algetronixPreview && !smaller ? { marginLeft: `${sidebarWidth}px` } : undefined"
                     :inert="isInspectorOpen"
                     :aria-hidden="isInspectorOpen ? 'true' : undefined"
                     data-scroll-owner="page"
                     tabindex="-1"
                 >
+                    <header v-if="algetronixPreview" class="fleet-header">
+                        <RouterLink :to="DEVICES_PATH" class="fleet-header__brand">
+                            Algetronix Fleet Manager
+                        </RouterLink>
+                        <nav aria-label="Fleet navigation" class="fleet-header__nav">
+                            <RouterLink
+                                v-for="tab in fleetTabs"
+                                :key="tab.path"
+                                :to="tab.path"
+                                class="fleet-header__link"
+                            >
+                                {{ tab.label }}<span v-if="tab.badge" class="fleet-header__count">{{ tab.badge }}</span>
+                            </RouterLink>
+                        </nav>
+                    </header>
                     <slot />
                 </main>
                 <RightSideMenu class="layout-inspector" />
@@ -40,7 +56,7 @@
         <div
             v-if="rightSideStore.hasSelection && !smaller"
             class="layout-dim"
-            :style="{ left: `${sidebarWidth}px` }"
+            :style="{ left: algetronixPreview ? '0px' : `${sidebarWidth}px` }"
             @click="rightSideStore.clearInspector()"
         />
         <!-- Shared host for teleported dropdowns, popovers, and future inspector overlays. -->
@@ -58,11 +74,15 @@ import KeyboardShortcutsModal from '@/components/core/KeyboardShortcutsModal.vue
 import OfflineBanner from '@/components/core/OfflineBanner.vue';
 import RightSideMenu from '@/components/core/RightSideMenu.vue';
 import SideMenu from '@/components/core/SideMenu.vue';
+import {useDeviceSectionTabs} from '@/composables/useSectionTabs';
 import {dispatchShortcut, registerShortcut} from '@/config/shortcuts';
+import {DEVICES_PATH} from '@/constants';
 import {useSidebarState} from '@/helpers/ui';
 import BasicLayout from '@/layouts/BasicLayout.vue';
 import {useRightSideMenuStore} from '@/stores/right-side';
 
+const algetronixPreview = window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview;
+const fleetTabs = useDeviceSectionTabs(true);
 const breakpoints = useBreakpoints(breakpointsTailwind);
 const smaller = breakpoints.smaller('lg');
 const {sidebarWidth} = useSidebarState();
@@ -187,6 +207,49 @@ function bgClicked() {
 }
 .layout-inspector {
     flex-shrink: 0;
+}
+.fleet-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid #284150;
+    background: #101f2b;
+    color: #f0f7fa;
+}
+.fleet-header__brand {
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+.fleet-header__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+.fleet-header__link {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    color: #c1d6df;
+    font-weight: 600;
+}
+.fleet-header__link:hover {
+    background: #1b3644;
+}
+.fleet-header__link.router-link-active {
+    background: #20454a;
+    color: #b8f5e7;
+}
+.fleet-header__count {
+    margin-inline-start: 0.5rem;
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 560px) {
+    .fleet-header__nav {
+        order: 1;
+        flex-basis: 100%;
+    }
 }
 .layout-overlay {
     background-color: var(--color-overlay);

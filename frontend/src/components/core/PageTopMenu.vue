@@ -8,7 +8,10 @@
                 :aria-label="displayName"
                 @click="toggle"
             >
-                <img
+                <span v-if="algetronixPreview" class="ptm-avatar ptm-avatar--initial" aria-hidden="true">
+                    {{ accountInitial }}
+                </span>
+                <img v-else
                     :src="userImg"
                     class="ptm-avatar"
                     alt="User avatar"
@@ -19,7 +22,10 @@
 
         <template #default="{close}">
             <div class="ptm-id">
-                <img
+                <span v-if="algetronixPreview" class="ptm-id__avatar ptm-avatar--initial" aria-hidden="true">
+                    {{ accountInitial }}
+                </span>
+                <img v-else
                     :src="userImg"
                     class="ptm-id__avatar"
                     alt=""
@@ -70,14 +76,16 @@ import {useAuthStore} from '@/stores/auth';
 
 const authStore = useAuthStore();
 const router = useRouter();
+const algetronixPreview = window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview;
 
 const displayName = computed(
     () => authStore.displayName ?? authStore.username ?? 'Account'
 );
+const accountInitial = computed(() => displayName.value.charAt(0).toUpperCase());
 const userImg = ref<string>('');
 
 async function refreshUserImg() {
-    if (!authStore.username) return;
+    if (algetronixPreview || !authStore.username) return;
     userImg.value = await getProfilePictureUrl(authStore.username);
 }
 function imageLoadError() {
@@ -131,6 +139,12 @@ function onSignOut(close: () => void) {
 .ptm-avatar-btn:hover .ptm-avatar {
     border-color: var(--color-primary);
     transform: translateY(var(--hover-lift));
+}
+.ptm-avatar--initial {
+    display: grid;
+    place-items: center;
+    font-weight: var(--font-semibold);
+    color: var(--color-text-primary);
 }
 .ptm-avatar-btn:focus-visible {
     outline: none;

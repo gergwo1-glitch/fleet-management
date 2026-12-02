@@ -106,6 +106,15 @@
         z-index: var(--z-below);
     }
 
+    .algetronix-fleet body {
+        background: #0c1721;
+    }
+
+    .algetronix-fleet .background {
+        display: none;
+        background-image: none;
+    }
+
     /* Others */
     .icon-text > .icon {
         margin-right: var(--space-2);

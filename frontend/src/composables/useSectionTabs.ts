@@ -6,8 +6,11 @@ import type {RouteTab} from '@/types/page-template';
 // Primary left-side switch shared by the Devices and Waiting Room pages. The
 // two stay separate pages; these tabs only navigate between the sections. The
 // Waiting Room tab carries the live pending count as its badge.
-export function useDeviceSectionTabs(): ComputedRef<RouteTab[]> {
+export function useDeviceSectionTabs(showInPreview = false): ComputedRef<RouteTab[]> {
     const auth = useAuthStore();
+    if (window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview && !showInPreview) {
+        return computed(() => []);
+    }
     return computed(() => [
         {
             label: 'Devices',

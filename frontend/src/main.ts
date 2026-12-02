@@ -24,6 +24,10 @@ import {initSwUpdate} from '@/tools/swUpdate';
 import {initSystemAlertBanners} from '@/tools/systemAlertBanners';
 import router from './router';
 
+if (window.__FM_RUNTIME_CONFIG__?.algetronixFleetPreview) {
+    document.documentElement.classList.add('algetronix-fleet');
+}
+
 setLoginRedirectHandler(async () => {
     await router.replace(LOGIN_PATH);
 });
